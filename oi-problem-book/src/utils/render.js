@@ -2,6 +2,11 @@
 import hljs from 'highlight.js/lib/core'
 import cpp from 'highlight.js/lib/languages/cpp'
 import MarkdownIt from 'markdown-it'
+import texMathPluginModule from '@vscode/markdown-it-katex'
+import 'katex/dist/katex.min.css'
+
+// 兼容 CJS/ESM 默认导出差异（Node ESM 下拿到的是 { default: fn }）
+const texMathPlugin = texMathPluginModule?.default ?? texMathPluginModule
 
 hljs.registerLanguage('cpp', cpp)
 
@@ -14,12 +19,13 @@ export function highlightCpp(code) {
   return res.value
 }
 
-// markdown-it：开启表格、换行识别；默认不开 html 标签（更安全，笔记里写 $O(n)$ 公式配 KaTeX 可自行扩展）
+// markdown-it：开启表格、换行识别；默认不开 html 标签（更安全）
+// 挂载 KaTeX 插件，支持笔记里的 $...$ 行内公式与 $$...$$ 块级公式渲染
 const md = new MarkdownIt({
   html: false,
   linkify: true,
   breaks: true,
-})
+}).use(texMathPlugin)
 
 /**
  * 将 Markdown 笔记渲染为 HTML
