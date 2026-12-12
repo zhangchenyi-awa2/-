@@ -3,7 +3,11 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const activeMenu = computed(() => (route.path.startsWith('/edit') ? '/edit' : '/'))
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/edit')) return '/edit'
+  if (route.path.startsWith('/knowledge')) return '/knowledge'
+  return '/'
+})
 </script>
 
 <template>
@@ -25,6 +29,7 @@ const activeMenu = computed(() => (route.path.startsWith('/edit') ? '/edit' : '/
             class="nav-menu"
           >
             <el-menu-item index="/">题库首页</el-menu-item>
+            <el-menu-item index="/knowledge">💡 知识点集合</el-menu-item>
             <el-menu-item index="/edit">✏️ 新增题目</el-menu-item>
           </el-menu>
         </div>
@@ -39,7 +44,7 @@ const activeMenu = computed(() => (route.path.startsWith('/edit') ? '/edit' : '/
       </main>
 
       <footer class="app-footer">
-        数据源：<code>src/data/problems.json</code> —— 编辑后请复制 JSON 手动覆盖该文件
+        数据源：<code>src/data/problems.json</code> / <code>src/data/knowledge.json</code> —— 编辑后请复制 JSON 手动覆盖对应文件
       </footer>
     </div>
   </el-config-provider>

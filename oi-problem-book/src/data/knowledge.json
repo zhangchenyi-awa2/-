@@ -1,0 +1,24 @@
+[
+  {
+    "id": "seg-tree",
+    "title": "线段树",
+    "category": "数据结构",
+    "tags": ["线段树", "懒标记", "区间修改"],
+    "summary": "支持区间查询与区间修改的经典数据结构，通过懒标记（lazy tag）将单次操作降至 O(log n)。",
+    "content": "## 核心思想\n\n把区间递归二分建树，每个节点维护一段区间的聚合信息（如区间和）。区间修改时不立即下传，而是打 **懒标记**，查询/修改经过该节点时再 `pushdown`。\n\n## 关键操作\n\n- `build(u, l, r)`：递归建树\n- `pushup(u)`：用左右儿子信息更新父节点\n- `pushdown(u, ...)`：把懒标记下放给儿子\n- `modify / query`：标准递归区间操作\n\n> 注意 pushdown 时左右儿子覆盖的区间长度要算对（lmid / rmid），这是最常见的写错点。\n\n## 常见变体\n\n| 变体 | 用途 |\n| --- | --- |\n| 树状数组 | 更短代码的前缀和场景 |\n| 动态开点 | 值域大、稀疏 |\n| 可持久化线段树 | 历史版本查询（主席树） |\n",
+    "relatedProblems": ["P3372"],
+    "mastery": 3,
+    "updatedAt": "2026-12-10"
+  },
+  {
+    "id": "dijkstra",
+    "title": "Dijkstra 最短路",
+    "category": "图论",
+    "tags": ["最短路", "堆优化", "图论"],
+    "summary": "求非负权单源最短路，堆优化复杂度 O(m log m)，是考试中最常用的最短路算法。",
+    "content": "## 适用条件\n\n边权必须 **非负**；若含负权边需改用 SPFA / Bellman-Ford。\n\n## 堆优化模板要点\n\n1. 小根堆存 `(距离, 编号)`\n2. 弹出时用 `vis` 跳过已确定点（或判断 `d > dist[x]` 则 continue）\n3. 松弛成功才入队，避免队列爆炸\n\n> 踩坑：`pair` 默认按 first 排序，记得存 `(dist, id)` 而不是 `(id, dist)`；图用 `dist` 从 1 开始时要开 `priority_queue<PII, vector<PII>, greater<PII>>`。\n",
+    "relatedProblems": [],
+    "mastery": 2,
+    "updatedAt": "2026-12-05"
+  }
+]
