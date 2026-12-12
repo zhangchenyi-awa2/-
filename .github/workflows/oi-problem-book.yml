@@ -1,0 +1,37 @@
+name: OI Problem Book
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "oi-problem-book/**"
+      - ".github/workflows/oi-problem-book.yml"
+  pull_request:
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "oi-problem-book/**"
+      - ".github/workflows/oi-problem-book.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: oi-problem-book
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: oi-problem-book/package-lock.json
+      - run: npm ci
+      - run: npm run validate:data
+      - run: npm run build
