@@ -1,10 +1,22 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getProblems, STATUS_TYPE } from '../utils/store'
+import { getProblems, getKnowledge, STATUS_TYPE } from '../utils/store'
 
 const router = useRouter()
 const problems = getProblems()
+
+// 标签 → 关联知识点（点击卡片标签可直达知识点详情）
+const tagToKnowledge = computed(() => {
+  const map = {}
+  for (const k of getKnowledge()) for (const t of k.tags || []) if (!map[t]) map[t] = k.id
+  return map
+})
+
+function goKnowledgeByTag(tag) {
+  const kid = tagToKnowledge.value[tag]
+  if (kid) router.push(`/knowledge/${kid}`)
+}
 
 // ---------- 搜索 & 筛选 ----------
 const keyword = ref('')          // 题号 / 名称模糊搜索
@@ -140,7 +152,15 @@ function goDetail(id) {
           <el-tag size="small" effect="plain" type="info">难度 {{ p.difficulty }}</el-tag>
         </div>
         <div class="card-tags">
-          <el-tag v-for="t in p.tags" :key="t" size="small" class="mini-tag" round>{{ t }}</el-tag>
+          <el-tag
+            v-for="t in p.tags"
+            :key="t"
+            size="small"
+            class="mini-tag"
+            round
+            :class="{ 'tag-link': tagToKnowledge[t] }"
+            @click.stop="goKnowledgeByTag(t)"
+          >{{ t }}</el-tag>
         </div>
         <div class="card-code-hint">
           <el-icon><Cpu /></el-icon>
@@ -181,6 +201,8 @@ function goDetail(id) {
 .card-meta { display: flex; gap: 8px; margin-bottom: 8px; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .mini-tag { font-size: 11px; }
+.tag-link { cursor: pointer; }
+.tag-link:hover { opacity: 0.8; text-decoration: underline; }
 .card-code-hint {
   font-size: 12px;
   color: var(--el-text-color-secondary);

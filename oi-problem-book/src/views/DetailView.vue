@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { findProblem, STATUS_TYPE } from '../utils/store'
+import { findProblem, getKnowledge, STATUS_TYPE } from '../utils/store'
 import { highlightCpp, renderMarkdown, copyText } from '../utils/render'
 
 const route = useRoute()
@@ -12,6 +12,18 @@ const problem = computed(() => findProblem(route.params.id))
 const highlightedCode = computed(() => (problem.value ? highlightCpp(problem.value.code) : ''))
 const noteHtml = computed(() => (problem.value ? renderMarkdown(problem.value.notes) : ''))
 const lineCount = computed(() => (problem.value?.code ? problem.value.code.split('\n').length : 0))
+
+// 题目标签 → 关联知识点（点击可跳转知识详情页）
+const tagToKnowledge = computed(() => {
+  const map = {}
+  for (const k of getKnowledge()) for (const t of k.tags || []) if (!map[t]) map[t] = k.id
+  return map
+})
+
+function goKnowledgeByTag(tag) {
+  const kid = tagToKnowledge.value[tag]
+  if (kid) router.push(`/knowledge/${kid}`)
+}
 
 async function copyCode() {
   const ok = await copyText(problem.value.code)
@@ -46,7 +58,13 @@ async function copyCode() {
           {{ problem.status }}
         </el-tag>
         <el-tag type="info">难度：{{ problem.difficulty }}</el-tag>
-        <el-tag v-for="t in problem.tags" :key="t" round>{{ t }}</el-tag>
+        <el-tag
+          v-for="t in problem.tags"
+          :key="t"
+          round
+          :class="{ 'tag-link': tagToKnowledge[t] }"
+          @click="goKnowledgeByTag(t)"
+        >{{ t }}</el-tag>
       </div>
     </el-card>
 
@@ -98,6 +116,8 @@ async function copyCode() {
   margin-right: 10px;
 }
 .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-link { cursor: pointer; }
+.tag-link:hover { opacity: 0.8; text-decoration: underline; }
 
 .card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
 .card-head .el-icon { vertical-align: -2px; margin-right: 4px; }

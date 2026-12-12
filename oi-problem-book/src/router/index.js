@@ -21,6 +21,24 @@ const routes = [
     component: () => import('../views/EditView.vue'),
     meta: { title: '新增 / 编辑题目' },
   },
+  {
+    path: '/knowledge',
+    name: 'knowledge',
+    component: () => import('../views/KnowledgeView.vue'),
+    meta: { title: '知识点集合' },
+  },
+  {
+    path: '/knowledge/:kid',
+    name: 'knowledge-detail',
+    component: () => import('../views/KnowledgeDetailView.vue'),
+    meta: { title: '知识点详情' },
+  },
+  {
+    path: '/knowledge-edit/:kid?',
+    name: 'knowledge-edit',
+    component: () => import('../views/KnowledgeEditView.vue'),
+    meta: { title: '新增 / 编辑知识点' },
+  },
 ]
 
 const router = createRouter({
